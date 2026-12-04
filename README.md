@@ -11,6 +11,12 @@
 
 ---
 
+<p align="center">
+  <img src="docs/images/portfolio/01-dashboard-en.png" width="49%" alt="Masroof dashboard in English with synthetic data">
+  <img src="docs/images/portfolio/06-dashboard-ar-rtl.png" width="49%" alt="Masroof dashboard in Arabic, right to left">
+</p>
+<p align="center"><sub>Real screenshots of the seeded <strong>synthetic</strong> demo user. All people, merchants and amounts are fictional.</sub></p>
+
 ## Features
 
 | Area | What you get |
@@ -92,14 +98,20 @@ Demo login: **demo@masroof.app / password1**. Admin: **admin@masroof.app / passw
 | | Format / lint | Types / analysis | Tests |
 |--|--|--|--|
 | Backend | Pint | Larastan level 6 | PHPUnit feature and unit tests (auth, money, balances, budgets, goals, analytics, recurring, notifications, exports, receipts, admin) |
-| Web | Prettier, ESLint | TypeScript strict | Vitest + Testing Library |
+| Web | Prettier, ESLint | TypeScript strict | Vitest + Testing Library; Playwright browser tests against a live stack (`npm run e2e`, local only) |
 | Mobile | `dart format`, `flutter analyze` | Dart | Unit, repository, sync engine and widget flow tests |
 
-All run in CI on every push and pull request, which also builds release APK/AAB artifacts and the
-Docker images.
+All run in CI on every push and pull request, except the Playwright tests, which need the full stack
+([ADR 0010](docs/adr/0010-browser-tests-against-a-live-stack.md)). CI also builds release APK and AAB
+artifacts and the Docker images. Recorded results with exact commits are in
+[PORTFOLIO_EVIDENCE.md](docs/PORTFOLIO_EVIDENCE.md).
 
 ## Documentation
 
+* [Case study](docs/CASE_STUDY.md): product, architecture, **calculation rules**, security, decisions, limitations
+* [Portfolio demo](docs/PORTFOLIO_DEMO.md): a reproducible 12-step walkthrough on synthetic data
+* [Portfolio evidence](docs/PORTFOLIO_EVIDENCE.md): test results tied to commit SHAs
+* [Glossary](docs/GLOSSARY.md) and [architecture decision records](docs/adr/README.md)
 * [Architecture](docs/architecture.md): components, data model, auth, jobs, privacy
 * [Offline sync and conflicts](docs/offline-sync.md)
 * [Receipt scanning and OCR](docs/receipts-ocr.md)
@@ -114,9 +126,16 @@ Docker images.
   backend-for-frontend; mobile keeps them in the Keychain / Keystore.
 * Every record is scoped to its owner (other users' IDs return 404). Rate limits protect auth,
   uploads and exports.
+* Budget thresholds compare exact integer amounts, and progress percentages are truncated, so
+  nothing reads as complete or exceeded while money remains.
 * Deleting an account permanently removes all data, receipt photos and exports.
 * Administrators see aggregates and account state only, and every admin action is audited.
 
-## Portfolio roadmap
+## Portfolio
 
-See the [repository-specific portfolio roadmap](PORTFOLIO_ROADMAP.md) for priorities, acceptance criteria, demo scope, and release evidence. This complements the existing implementation and status documentation.
+* **Try it:** [docs/PORTFOLIO_DEMO.md](docs/PORTFOLIO_DEMO.md) starts the stack from a clean checkout
+  and walks through income, expenses, a budget, a goal, analytics, a CSV export, Arabic RTL and data
+  isolation, all on synthetic data. The same walkthrough runs automatically with `npm run e2e`.
+* **Limits:** no bank connections, no currency conversion, no import, OCR measured only with the
+  mock provider, not deployed. See [CASE_STUDY.md § Limitations](docs/CASE_STUDY.md#limitations).
+* **Roadmap:** [PORTFOLIO_ROADMAP.md](PORTFOLIO_ROADMAP.md).

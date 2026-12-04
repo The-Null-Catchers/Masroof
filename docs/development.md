@@ -71,6 +71,18 @@ npm run dev                       # http://localhost:3000
 
 Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+Browser tests (Playwright) drive a running, seeded stack (API on :8000, a queue worker, and the web
+app on :3000, preferably `npm run build && MASROOF_COOKIE_SECURE=false npm start`, because the dev
+overlay intercepts some clicks):
+
+```bash
+npx playwright install chromium      # once
+npm run e2e                          # walkthrough, responsive layout, isolation
+CAPTURE=1 npx playwright test screenshots   # refresh docs/images/portfolio
+```
+
+They aren't part of CI ([ADR 0010](adr/0010-browser-tests-against-a-live-stack.md)).
+
 > Next.js 16 differs from older versions (`src/proxy.ts` replaces middleware, async
 > `params`/`cookies`). Read `node_modules/next/dist/docs/` before changing framework-level code.
 

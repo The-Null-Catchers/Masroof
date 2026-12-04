@@ -22,22 +22,42 @@ This roadmap applies to this repository and follows the shared Null Catchers por
 
 ## Next milestones
 
-[PR #5](https://github.com/The-Null-Catchers/Masroof/pull/5) verified a salary, a retried transfer, receipt review, and a budget breach, then generated an Arabic PDF. The test used simulated OCR. [Reproduction steps](docs/portfolio-demo.md).
+[PR #5](https://github.com/The-Null-Catchers/Masroof/pull/5) verified a salary, a retried transfer, receipt review, and a budget breach, then generated an Arabic PDF. The test used simulated OCR. [Reproduction steps](docs/PORTFOLIO_DEMO.md#b-arabic-portfolio-month-api--pdf).
 
 1. [ ] Prepare two images of a synthetic Arabic receipt with known date, currency, and amount. Record the actual OCR output per field and verify the UI requests review of missing or mismatched values.
 2. [ ] Repeat the monthly journey on web and mobile with the same test account. Reconcile both balances, the category budget, and the PDF total. Verify a retried transfer appears once.
 3. [ ] Save an Arabic recording and report tied to the SHA. Identify where OCR was real or simulated and document the report’s direction and number-format checks.
 
+## Status update — December 4, 2026
+
+The `portfolio/masroof-completion` branch verified the following. Commits and results are in
+[PORTFOLIO_EVIDENCE.md](docs/PORTFOLIO_EVIDENCE.md).
+
+* **Web walkthrough:** twelve steps on a fresh synthetic account (income, expense, category,
+  budget breach, goal, analytics, CSV export, Arabic and English, cross-user 404), automated with
+  Playwright against a production build. See [PORTFOLIO_DEMO.md](docs/PORTFOLIO_DEMO.md).
+* **Calculation fixes:** budget thresholds and goal progress no longer round up to "exceeded" or
+  "100%" while money remains (API, web and reports).
+  [ADR 0008](docs/adr/0008-exact-thresholds-and-truncated-progress.md).
+* **Security fix:** the web proxy could be steered outside `/api/v1` with encoded slashes.
+  [ADR 0009](docs/adr/0009-allowlist-bff-path-segments.md).
+* **Demo data:** now reproducible (private random engine) and free of real company names.
+* **Documentation:** [case study](docs/CASE_STUDY.md) with calculation rules,
+  [glossary](docs/GLOSSARY.md), [ADRs](docs/adr/README.md), and six real screenshots.
+
+Still open: milestones 1–3 below (real Arabic OCR measurement, the mobile repeat, an Arabic
+recording), browser tests in CI, and licensing.
+
 ## Portfolio acceptance checklist
 
-- [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures.
-- [ ] The demo tells one complete story with a defined user, problem, and saved result.
-- [ ] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved.
-- [ ] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data.
-- [ ] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture.
-- [ ] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
-- [ ] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure.
-- [ ] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method.
+- [ ] Another person can reproduce the primary workflow from a clean checkout using the README and test credentials or fixtures. *(Verified by the author from a fresh database. Not yet repeated by another person on another machine.)*
+- [x] The demo tells one complete story with a defined user, problem, and saved result. ([PORTFOLIO_DEMO.md](docs/PORTFOLIO_DEMO.md))
+- [x] Tests cover the main flow, an important failure, and access boundaries when multiple accounts are involved. (`web/e2e/walkthrough.spec.ts`, `PortfolioMonthTest`, `DemoSeederTest`, per-resource 404 tests)
+- [x] Demo data is labeled synthetic and reproducible. Review screenshots and recordings for secrets and customer data. (`DemoSeederTest`; screenshots reviewed)
+- [ ] Include four to six real screenshots where appropriate, a 60–120 second recording, and working links. Identify the revision used for capture. *(Six screenshots done, with the revision in the evidence file. Recording still to do.)*
+- [x] The README describes implemented capabilities, setup, architecture, limits, tests, and the demo.
+- [x] A short case study explains two engineering decisions, a considered alternative, and how the system handles an actual failure. ([CASE_STUDY.md](docs/CASE_STUDY.md))
+- [ ] Release evidence records the commit SHA, CI, prerequisites, and limits. Performance data includes workload, hardware, and method. *(Local results and SHAs recorded. Pull request CI and performance data still to add.)*
 - [ ] Licensing and contributor attribution are settled before distribution. Choose the license for each repository individually.
 
 A hosted demo is optional. Code execution, server administration, and secret management can be demonstrated through a recording and a reproducible isolated environment. Keep public demo access scoped to the activities it needs.
