@@ -14,22 +14,42 @@ up to 100% before the goal was reached. The web UI (`Math.round`) and exported r
 
 ## Decision
 
-* **Decisions use integers.** Threshold and status checks compare minor units:
-  `spent × 100 ≥ threshold × amount` (`App\Support\Percent::reached`).
+* **Decisions use exact integer amounts.** Threshold and status checks compare the rational values
+  part / whole and threshold / 100 with a continued-fraction (Euclidean) comparator in
+  App\Support\Percent::reached. It uses integer division and remainders rather than
+  cross-multiplication, so intermediate values cannot overflow PHP_INT_MAX.
 * **Displayed progress is truncated, never rounded up**:
-  * the API returns one decimal: `intdiv(part × 1000, whole) / 10` (`Percent::floor`), so 99.96%
-    is 99.9.
-  * the web shows whole numbers with `Math.floor` (`progressPercent`), and reports use
-    `floor()`, so 99.96% reads "99%".
-* Exactly 100% of a budget still counts as `exceeded`, as before.
+  * the API returns one decimal. Percent::floor separates the integer quotient and remainder,
+    then uses a bounded binary search (0–999 tenths) and the same rational comparator to truncate
+    the fractional part. Only the final display value is converted to a float.
+  * the web shows whole numbers with Math.floor (progressPercent), and reports use floor(),
+    so 99.96% reads "99%".
+* Exactly 100% of a budget still counts as exceeded, as before.
+* part must be non-negative, whole must be positive, and threshold must be non-negative.
+  Invalid inputs are rejected with InvalidArgumentException rather than silently producing a
+  misleading percentage or threshold result.
+
+## Implementation refinement — 2026-12-04
+
+The initial implementation used cross-multiplication (part * 100 versus threshold * whole,
+and part * 1000 for display). Review showed that these intermediate products can overflow
+64-bit PHP integers even when each input is a valid integer amount. This refinement replaces
+those products with continued-fraction comparison and quotient/remainder arithmetic. It does not
+change the accepted product rule: thresholds remain exact and displayed progress remains
+truncated. The refinement is covered by regression cases close to PHP_INT_MAX, including a
+200% threshold whose cross-products exceed the integer range.
 
 ## Alternatives considered
 
 * **Round half-up everywhere, compare rounded values:** the original behaviour. It produces the
   contradictions above.
+* **Cross-multiplication:** straightforward for ordinary amounts, but can overflow when the
+  operands approach the integer limit.
+* **Reduce fractions before cross-multiplication:** lowers some intermediate values but does not
+  guarantee that every valid comparison is safe.
 * **More decimals:** narrows the window but never closes it.
 * **Floats with an epsilon:** still floating point on money-derived values; see
-  [ADR 0002](0002-money-as-integer-minor-units.md).
+  ADR 0002.
 
 ## Consequences and risks
 
@@ -37,6 +57,7 @@ up to 100% before the goal was reached. The web UI (`Math.round`) and exported r
   only when the amount is truly reached.
 * Over-budget values truncate too (105.94% shows as 105%). The over-by amount is shown in money,
   so nothing is lost.
+* Comparisons remain exact for values up to PHP_INT_MAX without multiplying money amounts.
 * Notification thresholds already sent are unaffected. Only future evaluations change.
 
 ## References
@@ -44,7 +65,8 @@ up to 100% before the goal was reached. The web UI (`Math.round`) and exported r
 * `backend/app/Support/Percent.php`, `backend/app/Services/BudgetCalculator.php`,
   `backend/app/Services/GoalService.php`, `backend/app/Reports/ReportBuilder.php`
 * `web/src/lib/money.ts` (`progressPercent`)
-* Tests: `BudgetTest::test_thresholds_use_exact_amounts_not_rounded_percent`,
-  `GoalTest::test_progress_percent_never_rounds_up_to_completion`,
-  `FinancialRulesTest::test_budget_report_never_rounds_progress_up_to_one_hundred_percent`,
-  `tests/Unit/PercentTest.php`, `web/src/lib/money.test.ts`
+* Tests: BudgetTest::test_thresholds_use_exact_amounts_not_rounded_percent,
+  GoalTest::test_progress_percent_never_rounds_up_to_completion,
+  FinancialRulesTest::test_budget_report_never_rounds_progress_up_to_one_hundred_percent,
+  tests/Unit/PercentTest.php (including PHP_INT_MAX, 200% and invalid-input cases),
+  web/src/lib/money.test.ts
