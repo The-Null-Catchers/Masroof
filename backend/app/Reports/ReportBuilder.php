@@ -147,7 +147,7 @@ class ReportBuilder
         $goals = new ReportTable(__('reports.monthly.goals'), [__('reports.columns.goal'), __('reports.columns.saved'), __('reports.columns.target'), __('reports.columns.progress')], [1 => true, 2 => true, 3 => true], __('reports.empty'));
         $user->goals()->whereNull('archived_at')->orderBy('created_at')->get()->each(function (Goal $goal) use ($goals, $locale) {
             $stats = $this->goals->stats($goal);
-            $goals->row([$goal->name, $this->money($goal->current_amount, $goal->currency, $locale), $this->money($goal->target_amount, $goal->currency, $locale), round($stats['percent']).'%']);
+            $goals->row([$goal->name, $this->money($goal->current_amount, $goal->currency, $locale), $this->money($goal->target_amount, $goal->currency, $locale), ((int) floor($stats['percent'])).'%']);
         });
         $report->table($goals);
 
@@ -192,7 +192,7 @@ class ReportBuilder
                 $this->money($budget->amount, $budget->currency, $locale),
                 $this->money($p['spent'], $budget->currency, $locale),
                 $this->money($p['remaining'], $budget->currency, $locale),
-                round($p['percent']).'%',
+                ((int) floor($p['percent'])).'%',
                 __("reports.status.{$p['status']}"),
             ]);
         });

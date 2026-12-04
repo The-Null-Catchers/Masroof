@@ -124,4 +124,16 @@ class FinancialRulesTest extends TestCase
         $this->assertSame($summary['expense'], $expense);
         $this->assertSame(1_334_57, $expense);
     }
+
+    public function test_budget_report_never_rounds_progress_up_to_one_hundred_percent(): void
+    {
+        $this->budget(); // 500.00
+        $this->tx('expense', $this->groceries, 499_80, '2026-09-10 10:00'); // 99.96%
+
+        $exportId = $this->postJson('/api/v1/reports/exports', ['type' => 'budgets', 'format' => 'csv'])->assertAccepted()->json('data.id');
+        $csv = $this->get("/api/v1/reports/exports/{$exportId}/download")->assertOk()->streamedContent();
+
+        $this->assertStringContainsString('99%', $csv);
+        $this->assertStringNotContainsString('100%', $csv);
+    }
 }
