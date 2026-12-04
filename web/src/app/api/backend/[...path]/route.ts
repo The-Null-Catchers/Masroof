@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { forward, isSameOrigin, relay } from "@/lib/api/forward";
+import { forward, isSafeApiPath, isSameOrigin, relay } from "@/lib/api/forward";
 import { SESSION_COOKIE } from "@/lib/session";
 
 /** Unauthenticated API endpoints the browser may call through the proxy. */
@@ -13,7 +13,7 @@ async function handle(request: NextRequest, ctx: RouteContext<"/api/backend/[...
 
   const { path } = await ctx.params;
   const joined = path.join("/");
-  if (path.some((segment) => segment === ".." || segment === ".")) {
+  if (!isSafeApiPath(path)) {
     return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
