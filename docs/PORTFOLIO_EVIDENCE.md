@@ -1,15 +1,16 @@
 # Portfolio evidence
 
 Actual results from the `portfolio/masroof-completion` branch. Every number below comes from a
-command that was run. Nothing is estimated. Pull request CI results are linked from the pull
-request itself and are not copied here.
+command or CI run that was completed. Nothing is estimated. Local results and pull-request CI
+are listed separately and tied to their exact revisions.
 
 ## Revisions
 
 | | Commit |
 |--|--|
 | Baseline (`main` before this work) | `d1928b5a3c4e2c0b7a9e2b2f0fcabbd54783b409` |
-| Final verification and screenshots | `afb36c5` (later commits on the branch change documentation only) |
+| Local portfolio verification and screenshots | `afb36c5` (local results below apply to this revision) |
+| Overflow-safe percentage implementation | `9ad32d2ed02cc1ca2330de2ed5f0a9f345c35c9c` |
 
 ## Environment
 
@@ -25,6 +26,23 @@ request itself and are not copied here.
 | Flutter | not installed locally. Mobile checks run in CI only. |
 
 ## Results
+
+### Pull request CI at `9ad32d2`
+
+GitHub Actions [run #29](https://github.com/The-Null-Catchers/Masroof/actions/runs/47345478203)
+completed successfully on commit `9ad32d2ed02cc1ca2330de2ed5f0a9f345c35c9c`.
+
+| Required check | Result | Evidence |
+|---------------|--------|----------|
+| Detect changes | pass | `paths-filter` completed |
+| Backend (Laravel) | pass | Pint, Larastan, PHPUnit, Arabic report and OpenAPI verification steps completed |
+| Web (Next.js) | pass | Format, lint, typecheck, Vitest and production build completed |
+| Docker images | pass | Compose validation and API/web image builds completed |
+| Mobile (Flutter) | skipped | No mobile or branding files changed in this PR; no Flutter files were modified |
+
+The workflow conclusion was `success`. The Mobile job was skipped by the workflow's
+path filter, not because a test failed. This CI result is separate from the local portfolio
+verification at `afb36c5`.
 
 ### Baseline at `d1928b5` (before any change)
 
@@ -74,6 +92,7 @@ Each fix has a regression test that fails without it.
 | Reports printed 99.96% as "100%" | Rendering the Arabic PDF | Test fails on the old `ReportBuilder` | `FinancialRulesTest::test_budget_report_never_rounds_progress_up_to_one_hundred_percent` |
 | Web cards printed 99.9% as "100%" (`Math.round`) | Writing the demo doc | — | `web/src/lib/money.test.ts` (`progressPercent`) |
 | BFF proxy reachable outside `/api/v1` with the user's token | Review, then reproduced with curl against the running stack | `/api/backend/me%2F..%2F..%2Fhealth` → 200 `{"status":"ok",…}`. Also `/up` and the `%5C` variant | `web/src/lib/api/forward.test.ts`. Re-probed live: all three → 404 |
+| Percentage calculations could overflow near `PHP_INT_MAX` | Review of `Percent::floor` and `Percent::reached` | Direct multiplication could exceed the 64-bit integer range | `PercentTest` large-value, 200% threshold and invalid-input regression cases; Backend CI passed at `9ad32d2` |
 | Demo seed not reproducible | New `DemoSeederTest` failed intermittently in the full suite | 1 of 2 full runs: totals differed between two seeds | `DemoSeederTest::test_demo_data_is_deterministic_and_reconciles`, three green full runs |
 | Real company names in synthetic data | Audit of the seeder | "Bank of Palestine", "Paltel", "Jawwal", "IKEA", … | `DemoSeederTest::test_demo_data_uses_only_fictional_merchants` |
 | "1 days left", "متبقٍ 10 يوم", "قبل 11 أشهر" | Screenshot review | — | `web/src/lib/i18n/i18n.test.ts` |
@@ -96,6 +115,6 @@ as the seeded synthetic user, at 1440×900. Reviewed for secrets and real data: 
 
 * **Mobile (Flutter):** not run locally (no Flutter SDK). No mobile code changed.
 * **Real OCR:** only the mock provider was used.
-* **CI on this branch:** see the pull request checks.
+* **Mobile (Flutter):** the PR CI job was skipped because no mobile files changed; Flutter was not run locally.
 * **Deployment, performance and load:** not measured. No production-readiness claim is made.
 * **Reproduction by another person** on a different machine.
