@@ -99,3 +99,11 @@ export function formatMoney(
   const text = `⁦${sign}${number}⁩`;
   return locale.startsWith("ar") ? `${text} ${currencySymbol(currency, locale)}` : `${currencySymbol(currency, locale)} ${text}`;
 }
+
+/**
+ * Whole-number progress for budgets and goals, truncated: 99.96% reads "99%",
+ * never "100%", so progress never looks complete before it is.
+ */
+export function progressPercent(percent: number): number {
+  return Math.floor(percent);
+}

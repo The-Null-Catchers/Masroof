@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { formatDate } from "@/lib/dates";
 import { plural } from "@/lib/i18n/plural";
 import { useI18n } from "@/lib/i18n/provider";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, progressPercent } from "@/lib/money";
 import type { Budget } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +60,7 @@ export function BudgetCard({ budget, onEdit, onDelete }: { budget: Budget; onEdi
           <Amount minor={p.spent_minor} currency={budget.currency} className="text-2xl font-bold" />
         </div>
         <p className="tabular text-sm text-muted-foreground">
-          {Math.round(p.percent)}% · <Amount minor={budget.amount_minor} currency={budget.currency} />
+          {progressPercent(p.percent)}% · <Amount minor={budget.amount_minor} currency={budget.currency} />
         </p>
       </div>
 

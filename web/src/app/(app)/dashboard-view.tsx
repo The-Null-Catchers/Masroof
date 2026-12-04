@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts, useDashboard, useMe } from "@/hooks/use-finance";
 import { formatDate } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n/provider";
+import { progressPercent } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 
 function SectionCard({ title, href, children, className }: { title: string; href?: string; children: ReactNode; className?: string }) {
@@ -194,7 +195,7 @@ export function DashboardView() {
                 <li key={b.id} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate font-medium">{b.name}</span>
-                    <span className="tabular text-xs text-muted-foreground">{Math.round(b.percent)}%</span>
+                    <span className="tabular text-xs text-muted-foreground">{progressPercent(b.percent)}%</span>
                   </div>
                   <ProgressBar value={b.percent} tone={b.status} label={b.name} />
                 </li>
