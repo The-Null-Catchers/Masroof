@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Goal;
 use App\Models\GoalTransaction;
+use App\Support\Percent;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -63,7 +64,7 @@ class GoalService
         };
 
         return [
-            'percent' => round(min(100, $goal->current_amount * 100 / $goal->target_amount), 1),
+            'percent' => min(100.0, Percent::floor($goal->current_amount, $goal->target_amount)),
             'remaining' => $remaining,
             'monthly_needed' => $monthlyNeeded,
             'expected_completion_date' => $expected,

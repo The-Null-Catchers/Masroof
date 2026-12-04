@@ -1,3 +1,5 @@
+import type { PluralForms } from "./plural";
+
 export const en = {
   app: { name: "Masroof", tagline: "Your money, clearly." },
   common: {
@@ -370,7 +372,7 @@ export const en = {
     overBy: "Over by {amount}",
     safeToSpend: "Safe to spend",
     perDay: "{amount} / day",
-    daysLeft: "{days} days left",
+    daysLeft: { one: "{count} day left", other: "{count} days left" } as PluralForms,
     ended: "Period ended",
     status: { on_track: "On track", warning: "Watch it", exceeded: "Over budget" },
     projected: "Projected {amount} at this pace",
@@ -414,7 +416,7 @@ export const en = {
     period: "Period",
     thisMonth: "This month",
     previousMonth: "Previous month",
-    monthsAgo: "{count} months ago",
+    monthsAgo: { one: "{count} month ago", other: "{count} months ago" } as PluralForms,
     savings: "Savings",
     savingsRate: "Savings rate",
     avgDaily: "Average daily spending",
@@ -427,7 +429,7 @@ export const en = {
     lastPeriod: "Previous period",
     largestExpenses: "Largest expenses",
     topMerchants: "Most frequent merchants",
-    visits: "{count} times",
+    visits: { one: "Once", other: "{count} times" } as PluralForms,
     fixedVsVariable: "Fixed vs variable expenses",
     fixed: "Fixed",
     variable: "Variable",

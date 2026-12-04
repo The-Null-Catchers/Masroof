@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMoney, parseAmount, toDecimal } from "./money";
+import { formatMoney, parseAmount, progressPercent, toDecimal } from "./money";
 
 describe("parseAmount", () => {
   it("parses exact minor units without float errors", () => {
@@ -33,5 +33,15 @@ describe("toDecimal / formatMoney", () => {
     expect(formatMoney(4200, "ILS", "ar")).toBe("\u206642.00\u2069 ₪");
     expect(formatMoney(1500, "JOD", "ar")).toBe("\u20661.500\u2069 د.أ");
     expect(formatMoney(-500, "USD", "en", { signed: true })).toBe("$ \u2066-5.00\u2069");
+  });
+});
+
+describe("progressPercent", () => {
+  it("truncates so progress never reads complete early", () => {
+    expect(progressPercent(99.9)).toBe(99);
+    expect(progressPercent(79.9)).toBe(79);
+    expect(progressPercent(100)).toBe(100);
+    expect(progressPercent(105.9)).toBe(105);
+    expect(progressPercent(0)).toBe(0);
   });
 });

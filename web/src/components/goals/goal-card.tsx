@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { formatDate } from "@/lib/dates";
 import { useI18n } from "@/lib/i18n/provider";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, progressPercent } from "@/lib/money";
 import type { Goal, GoalKind } from "@/lib/types";
 
 export const GOAL_ICONS: Record<GoalKind, LucideIcon> = {
@@ -93,7 +93,7 @@ export function GoalCard({
       </div>
       <ProgressBar value={p.percent} label={goal.name} />
       <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <span className="tabular">{Math.round(p.percent)}%</span>
+        <span className="tabular">{progressPercent(p.percent)}%</span>
         {!goal.achieved && p.monthly_needed_minor !== null && (
           <span>{format(t.goals.monthlyNeeded, { amount: formatMoney(p.monthly_needed_minor, goal.currency, locale) })}</span>
         )}

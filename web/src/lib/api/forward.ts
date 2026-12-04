@@ -20,6 +20,17 @@ export function isSameOrigin(request: NextRequest): boolean {
   }
 }
 
+/**
+ * API path segments are resource names, ULIDs, UUIDs and numbers. Anything else
+ * (dots, or a slash or backslash that arrived percent-encoded inside one segment)
+ * could resolve outside /api/v1 once joined, so it is rejected.
+ */
+const SEGMENT = /^[A-Za-z0-9_-]+$/;
+
+export function isSafeApiPath(segments: readonly string[]): boolean {
+  return segments.length > 0 && segments.every((segment) => SEGMENT.test(segment));
+}
+
 export async function forward(
   request: NextRequest,
   path: string,

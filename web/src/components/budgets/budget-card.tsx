@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { formatDate } from "@/lib/dates";
+import { plural } from "@/lib/i18n/plural";
 import { useI18n } from "@/lib/i18n/provider";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, progressPercent } from "@/lib/money";
 import type { Budget } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function BudgetCard({ budget, onEdit, onDelete }: { budget: Budget; onEdi
           <Amount minor={p.spent_minor} currency={budget.currency} className="text-2xl font-bold" />
         </div>
         <p className="tabular text-sm text-muted-foreground">
-          {Math.round(p.percent)}% · <Amount minor={budget.amount_minor} currency={budget.currency} />
+          {progressPercent(p.percent)}% · <Amount minor={budget.amount_minor} currency={budget.currency} />
         </p>
       </div>
 
@@ -78,7 +79,7 @@ export function BudgetCard({ budget, onEdit, onDelete }: { budget: Budget; onEdi
         </div>
         <div className="text-end">
           <p className="text-xs text-muted-foreground">
-            {p.days_left > 0 ? format(t.budgets.daysLeft, { days: p.days_left }) : t.budgets.ended}
+            {p.days_left > 0 ? plural(locale, t.budgets.daysLeft, p.days_left) : t.budgets.ended}
           </p>
           {p.days_left > 0 && (
             <span className="font-semibold">
