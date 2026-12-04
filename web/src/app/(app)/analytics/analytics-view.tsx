@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAnalytics, useInsights, useTrends } from "@/hooks/use-finance";
 import { formatDate } from "@/lib/dates";
+import { plural } from "@/lib/i18n/plural";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,7 @@ function Stat({ label, children, change }: { label: string; children: ReactNode;
 }
 
 export function AnalyticsView() {
-  const { t, locale, format, categoryLabel } = useI18n();
+  const { t, locale, categoryLabel } = useI18n();
   const [offset, setOffset] = useState(0);
   const summary = useAnalytics(offset);
   const trends = useTrends(6);
@@ -48,7 +49,7 @@ export function AnalyticsView() {
   const currency = s?.currency ?? trends.data?.currency ?? "ILS";
 
   const periodLabel = (o: number) =>
-    o === 0 ? t.analytics.thisMonth : o === -1 ? t.analytics.previousMonth : format(t.analytics.monthsAgo, { count: -o });
+    o === 0 ? t.analytics.thisMonth : o === -1 ? t.analytics.previousMonth : plural(locale, t.analytics.monthsAgo, -o);
   const maxCategory = Math.max(1, ...(s?.categories ?? []).map((c) => Math.max(c.total, c.previous_total ?? 0)));
   const fixedTotal = s ? s.fixed_vs_variable.fixed + s.fixed_vs_variable.variable : 0;
 
@@ -232,7 +233,7 @@ export function AnalyticsView() {
                     <li key={m.merchant} className="flex items-center justify-between gap-3 py-2">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{m.merchant}</span>
-                        <span className="text-xs text-muted-foreground">{format(t.analytics.visits, { count: m.count })}</span>
+                        <span className="text-xs text-muted-foreground">{plural(locale, t.analytics.visits, m.count)}</span>
                       </span>
                       <Amount minor={m.total} currency={currency} className="font-semibold" />
                     </li>

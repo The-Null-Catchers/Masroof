@@ -58,7 +58,7 @@ describe("BudgetCard", () => {
       </I18nProvider>,
     );
     expect(screen.getByText("انتبه")).toBeInTheDocument();
-    expect(screen.getByText("متبقٍ 10 يوم")).toBeInTheDocument();
+    expect(screen.getByText("متبقٍ 10 أيام")).toBeInTheDocument();
   });
 });
 

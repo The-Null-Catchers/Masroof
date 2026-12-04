@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCreateExport, useExports } from "@/hooks/use-finance";
 import { describeError } from "@/lib/api/describe";
 import { formatDate, periodRange } from "@/lib/dates";
+import { plural } from "@/lib/i18n/plural";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ReportType } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -106,7 +107,7 @@ export function ReportsView() {
                             ? t.analytics.thisMonth
                             : o === -1
                               ? t.analytics.previousMonth
-                              : format(t.analytics.monthsAgo, { count: -o })}
+                              : plural(locale, t.analytics.monthsAgo, -o)}
                         </SelectItem>
                       ))}
                     </SelectContent>
