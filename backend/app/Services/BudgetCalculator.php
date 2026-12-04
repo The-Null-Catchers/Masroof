@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\User;
+use App\Support\Percent;
 use App\Support\Period;
 use Carbon\CarbonImmutable;
 
@@ -38,14 +39,14 @@ class BudgetCalculator
         $fixedSpent = $this->spent($budget, $user, $period, fixedOnly: true);
 
         $remaining = $budget->amount - $spent;
-        $percent = round($spent * 100 / $budget->amount, 1);
+        $percent = Percent::floor($spent, $budget->amount);
         $daysLeft = $period->daysLeft($user->timezone, $now);
         $totalDays = max(1, $period->days($user->timezone));
         $elapsedDays = max(1, min($totalDays, $totalDays - $daysLeft + 1));
 
         $reached = array_values(array_filter(
             $this->thresholds($budget),
-            fn (int $threshold) => $percent >= $threshold,
+            fn (int $threshold) => Percent::reached($spent, $budget->amount, $threshold),
         ));
 
         return [
@@ -62,7 +63,7 @@ class BudgetCalculator
             'projected_spent' => $now->lt($period->start) ? 0 : $fixedSpent + intdiv(($spent - $fixedSpent) * $totalDays, $elapsedDays),
             'reached_thresholds' => $reached,
             'status' => match (true) {
-                $percent >= 100 => 'exceeded',
+                Percent::reached($spent, $budget->amount, 100) => 'exceeded',
                 $reached !== [] => 'warning',
                 default => 'on_track',
             },

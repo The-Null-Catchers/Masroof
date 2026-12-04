@@ -82,6 +82,42 @@ class BudgetTest extends TestCase
             ->assertJsonPath('data.progress.reached_thresholds', [80, 100]);
     }
 
+    /**
+     * Regression: thresholds and the exceeded status used a percentage already
+     * rounded to one decimal, so 99.96 of 100.00 read as "exceeded" with money left.
+     */
+    public function test_thresholds_use_exact_amounts_not_rounded_percent(): void
+    {
+        $this->spend($this->food, 99_96, '2026-09-05 10:00');
+
+        $this->postJson('/api/v1/budgets', ['name' => 'Food', 'period' => 'monthly', 'currency' => 'ILS', 'amount' => '100', 'category_ids' => [$this->food->id]])
+            ->assertCreated()
+            ->assertJsonPath('data.progress.remaining', '0.04')
+            ->assertJsonPath('data.progress.percent', 99.9)
+            ->assertJsonPath('data.progress.reached_thresholds', [50, 75, 90])
+            ->assertJsonPath('data.progress.status', 'warning');
+
+        $this->postJson('/api/v1/budgets', ['name' => 'Transport', 'period' => 'monthly', 'currency' => 'ILS', 'amount' => '100', 'alert_thresholds' => [80, 100], 'category_ids' => [$this->transport->id]])
+            ->assertCreated();
+        $this->spend($this->transport, 79_96, '2026-09-05 10:00');
+        $this->getJson('/api/v1/budgets')
+            ->assertJsonPath('data.1.progress.percent', 79.9)
+            ->assertJsonPath('data.1.progress.reached_thresholds', [])
+            ->assertJsonPath('data.1.progress.status', 'on_track');
+    }
+
+    public function test_spending_exactly_the_budget_reaches_one_hundred_percent(): void
+    {
+        $this->spend($this->food, 100_00, '2026-09-05 10:00');
+
+        $this->postJson('/api/v1/budgets', ['name' => 'Food', 'period' => 'monthly', 'currency' => 'ILS', 'amount' => '100', 'category_ids' => [$this->food->id]])
+            ->assertCreated()
+            ->assertJsonPath('data.progress.remaining', '0.00')
+            ->assertJsonPath('data.progress.percent', 100)
+            ->assertJsonPath('data.progress.reached_thresholds', [50, 75, 90, 100])
+            ->assertJsonPath('data.progress.status', 'exceeded');
+    }
+
     public function test_projection_does_not_extrapolate_fixed_costs(): void
     {
         $rent = $this->category($this->user, 'expense', ['name' => 'Rent', 'is_fixed' => true]);

@@ -60,6 +60,18 @@ class GoalTest extends TestCase
         $this->getJson("/api/v1/goals/{$id}/entries")->assertJsonCount(3, 'data')->assertJsonPath('data.0.note', 'Car repair');
     }
 
+    /** Regression: 99.96 of 100.00 must not display as 100% while the goal is not reached. */
+    public function test_progress_percent_never_rounds_up_to_completion(): void
+    {
+        $id = $this->goal(['target_amount' => '100']);
+
+        $this->postJson("/api/v1/goals/{$id}/entries", ['type' => 'contribution', 'amount' => '99.96', 'occurred_at' => '2026-09-15T10:00:00Z'])
+            ->assertCreated()
+            ->assertJsonPath('goal.progress.percent', 99.9)
+            ->assertJsonPath('goal.progress.remaining', '0.04')
+            ->assertJsonPath('goal.achieved_at', null);
+    }
+
     public function test_withdrawal_cannot_exceed_saved_amount(): void
     {
         $id = $this->goal();
