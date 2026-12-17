@@ -236,3 +236,49 @@ jobs:
           tags: masroof-web:ci
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
+
+  ocr-measurement:
+    name: Arabic receipt OCR measurement
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # The API image's dev stage carries the same Tesseract build and Arabic model as production.
+      - name: Build API dev image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/php/Dockerfile
+          target: dev
+          tags: masroof-api-dev:ci
+          load: true
+          cache-from: type=gha,scope=api-dev
+          cache-to: type=gha,scope=api-dev,mode=max
+      - name: Measure real OCR on synthetic Arabic receipts
+        run: |
+          mkdir -p ocr-evidence
+          docker run --rm \
+            -v "$PWD/backend:/var/www/backend" -v "$PWD/ocr-evidence:/evidence" \
+            -e GITHUB_SHA -e MASROOF_HEAD_SHA="${{ github.event.pull_request.head.sha || github.sha }}" \
+            -e MASROOF_OCR_REPORT=/evidence/ocr-measurement.json \
+            masroof-api-dev:ci sh -euc '
+              git config --global --add safe.directory /var/www/backend 2>/dev/null || true
+              composer install --no-interaction --prefer-dist --no-progress --quiet
+              cp .env.example .env
+              php artisan key:generate --quiet
+              php artisan test --filter RealOcrMeasurementTest
+            '
+          test -s ocr-evidence/ocr-measurement.json
+          cat ocr-evidence/ocr-measurement.json
+      - name: Upload OCR measurement
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: masroof-ocr-measurement
+          path: |
+            ocr-evidence/ocr-measurement.json
+            backend/tests/Fixtures/receipts/*.png
+          if-no-files-found: error
+          retention-days: 90

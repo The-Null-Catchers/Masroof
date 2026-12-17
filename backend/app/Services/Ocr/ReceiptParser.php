@@ -74,22 +74,30 @@ class ReceiptParser
     {
         $amountPattern = '/(\d{1,3}(?:,\d{3})+(?:\.\d{1,3})?|\d+(?:\.\d{1,3})?)/';
         $candidates = [];
+        $sawTotalLine = false;
+        $totalOnNextLine = false;
 
         foreach ($lines as $index => $line) {
             $lower = mb_strtolower($line);
             $isSkipped = $this->containsAny($lower, self::SKIP_FOR_TOTAL);
             $isTotal = ! $isSkipped && $this->containsAny($lower, self::TOTAL_KEYWORDS);
+            $expectsTotal = $totalOnNextLine;
+            $totalOnNextLine = false;
+            $sawTotalLine = $sawTotalLine || $isTotal;
 
-            if (! preg_match_all($amountPattern, $line, $matches)) {
-                continue;
+            $values = [];
+            if (preg_match_all($amountPattern, $line, $matches)) {
+                $values = array_values(array_filter(array_map(fn ($m) => $this->toMinor($m, $currency), $matches[1]), fn ($v) => $v !== null && $v > 0));
             }
-            $values = array_values(array_filter(array_map(fn ($m) => $this->toMinor($m, $currency), $matches[1]), fn ($v) => $v !== null && $v > 0));
             if ($values === [] || $this->looksLikeDateOrPhone($line)) {
+                // "TOTAL" alone on its line: the amount usually follows on the next one.
+                $totalOnNextLine = $isTotal;
+
                 continue;
             }
             $value = end($values);
 
-            if ($isTotal) {
+            if ($isTotal || ($expectsTotal && ! $isSkipped)) {
                 // The last explicit total on the receipt wins (e.g. after discounts).
                 $candidates['total'] = $value;
             } elseif (! $isSkipped) {
@@ -97,7 +105,13 @@ class ReceiptParser
             }
         }
 
-        return $candidates['total'] ?? ($candidates['max'] ?? null) ?: null;
+        if (isset($candidates['total'])) {
+            return $candidates['total'];
+        }
+
+        // A receipt that has a total line whose amount OCR could not read must not borrow
+        // the largest item price: an empty total is flagged for review, a wrong one is not.
+        return $sawTotalLine ? null : (($candidates['max'] ?? null) ?: null);
     }
 
     /** @param array<int, string> $lines */

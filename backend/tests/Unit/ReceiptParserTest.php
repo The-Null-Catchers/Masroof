@@ -55,4 +55,29 @@ class ReceiptParserTest extends TestCase
         $this->assertNull($result['date']);
         $this->assertSame(500, $result['total']);
     }
+
+    public function test_unreadable_total_line_does_not_borrow_an_item_price(): void
+    {
+        // Real Tesseract output for an Arabic-Indic receipt whose total (87.50) was misread.
+        $text = "بقالة الريحان\nالتاريخ: 1/11/7077\nخبز \\Y,\nقهوة م80\nالمجموع الفرعي AV,0-\nالإجمالي «0 AV, شيكل\nشكرا لزيارتكم";
+        $result = (new ReceiptParser)->parse($text, 'USD');
+
+        $this->assertNull($result['total']);
+        $this->assertSame('ILS', $result['currency']);
+        $this->assertLessThan(1.0, $result['confidence']);
+    }
+
+    public function test_total_amount_on_the_line_after_the_keyword(): void
+    {
+        $result = (new ReceiptParser)->parse("Shop\nMilk 7.50\nBread 4.00\nTOTAL\n11.50\nThank you", 'USD');
+
+        $this->assertSame(1150, $result['total']);
+    }
+
+    public function test_receipt_without_a_total_line_uses_the_largest_amount(): void
+    {
+        $result = (new ReceiptParser)->parse("Kiosk\nCoffee 3.00\nCake 5.50", 'USD');
+
+        $this->assertSame(550, $result['total']);
+    }
 }
