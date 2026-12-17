@@ -114,7 +114,26 @@ as the seeded synthetic user, at 1440×900. Reviewed for secrets and real data: 
 ## Not verified
 
 * **Mobile (Flutter):** not run locally (no Flutter SDK). No mobile code changed.
-* **Real OCR:** only the mock provider was used.
+* **Real OCR on photographed receipts:** the measurement below uses rendered synthetic receipts, not phone photos of paper.
 * **Mobile (Flutter):** the PR CI job was skipped because no mobile files changed; Flutter was not run locally.
 * **Deployment, performance and load:** not measured. No production-readiness claim is made.
 * **Reproduction by another person** on a different machine.
+
+## Real Arabic receipt OCR — 2026-12-17
+
+`backend/tests/Feature/RealOcrMeasurementTest.php` runs the production `TesseractOcrProvider` (Tesseract with `ara+eng`, page segmentation mode 4) and `ReceiptParser` on three synthetic receipts in `backend/tests/Fixtures/receipts/`. All three show the same invented merchant, date (2026-11-14), currency (shekel) and total (87.50). `generate.cjs` renders them with Chromium and the Noto Naskh Arabic font. The `Arabic receipt OCR measurement` CI job runs the test in the API image's dev stage and uploads `masroof-ocr-measurement` (the JSON report and the three images). The parser falls back to USD, so an unread currency counts as a mismatch rather than matching by accident.
+
+Local run with Tesseract 5.5.5 from the Alpine image:
+
+| Receipt | Merchant | Date | Currency | Total | Review notice |
+| --- | --- | --- | --- | --- | --- |
+| Clean scan, Western digits | match | match | match | match (87.50) | no |
+| Clean scan, Arabic-Indic digits | match | missing | match | missing | yes |
+| Photo-like (rotated, blurred, lower contrast), Western digits | match | match | match | match (87.50) | no |
+
+Tesseract's Arabic model reads Arabic letters well on these images but misreads Arabic-Indic digits: ٨٧٫٥٠ came back as `AV,0` and the date as `1/11/7077`.
+
+**Defect found and fixed.** Before this change the parser returned a total of **80.00** for the Arabic-Indic receipt. The total line's amount was unreadable, so it fell back to the largest number elsewhere on the receipt (`80` from a garbled item line). The review dialog showed its partial notice only because the date was missing, with a wrong amount pre-filled. The parser now leaves the total empty when the receipt has a total line whose amount cannot be read, and reads the amount from the next line when "TOTAL" stands alone. Receipts without any total line keep the largest-amount fallback. Unit tests cover all three cases.
+
+Limits: rendered images are cleaner than phone photos of thermal paper. The measurement does not use the mobile camera path, and three images are a regression check, not an accuracy estimate.
+

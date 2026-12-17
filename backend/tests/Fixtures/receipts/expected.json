@@ -1,0 +1,29 @@
+{
+  "note": "Synthetic receipts. Every variant shows the same merchant, date, currency and total.",
+  "expected": {
+    "merchant": "بقالة الريحان",
+    "date": "2026-11-14",
+    "currency": "ILS",
+    "total_decimal": "87.50"
+  },
+  "variants": [
+    {
+      "file": "clean-western-digits.png",
+      "digits": "western",
+      "photo": false,
+      "device_scale_factor": 2
+    },
+    {
+      "file": "clean-arabic-digits.png",
+      "digits": "arabic",
+      "photo": false,
+      "device_scale_factor": 2
+    },
+    {
+      "file": "photo-western-digits.png",
+      "digits": "western",
+      "photo": true,
+      "device_scale_factor": 1
+    }
+  ]
+}
