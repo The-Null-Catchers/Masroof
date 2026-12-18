@@ -24,7 +24,7 @@ This roadmap applies to this repository and follows the shared Null Catchers por
 
 [PR #5](https://github.com/The-Null-Catchers/Masroof/pull/5) verified a salary, a retried transfer, receipt review, and a budget breach, then generated an Arabic PDF. The test used simulated OCR. [Reproduction steps](docs/PORTFOLIO_DEMO.md#b-arabic-portfolio-month-api--pdf).
 
-1. [ ] Prepare two images of a synthetic Arabic receipt with known date, currency, and amount. Record the actual OCR output per field and verify the UI requests review of missing or mismatched values.
+1. [x] Prepare two images of a synthetic Arabic receipt with known date, currency, and amount. Record the actual OCR output per field and verify the UI requests review of missing or mismatched values. *(Three synthetic receipts measured with real Tesseract in [PR #13](https://github.com/The-Null-Catchers/Masroof/pull/13); per-field results are in [portfolio evidence](docs/PORTFOLIO_EVIDENCE.md#real-arabic-receipt-ocr--2026-12-17), and CI uploads them as `masroof-ocr-measurement`. Arabic-Indic digits lose the date and total; `receipt-review.test.tsx` renders that real result in Arabic and checks that the review notice appears and the amount is left empty. Not yet tested: phone photos of paper receipts.)*
 2. [ ] Repeat the monthly journey on web and mobile with the same test account. Reconcile both balances, the category budget, and the PDF total. Verify a retried transfer appears once.
 3. [ ] Save an Arabic recording and report tied to the SHA. Identify where OCR was real or simulated and document the report’s direction and number-format checks.
 
