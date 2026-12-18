@@ -129,12 +129,7 @@ function ScanForm({ onDone, onExtracted }: { onDone: () => void; onExtracted: (d
             ) : receipt?.status === "failed" ? (
               <p className="text-destructive">{receipt.error ?? t.receipts.failed}</p>
             ) : (
-              <dl className="space-y-1.5">
-                <Row label={t.transactions.merchant} value={x?.merchant} />
-                <Row label={t.transactions.amount} value={x?.display_total} ltr />
-                <Row label={t.transactions.date} value={x?.date} ltr />
-                {x && x.confidence < 1 && <p className="pt-1 text-xs text-amber-600 dark:text-amber-400">{t.receipts.partial}</p>}
-              </dl>
+              <ExtractedFields extracted={x} />
             )}
           </div>
         </div>
@@ -151,6 +146,23 @@ function ScanForm({ onDone, onExtracted }: { onDone: () => void; onExtracted: (d
         )}
       </DialogFooter>
     </>
+  );
+}
+
+/** What OCR read; a confidence below 1 means a field is missing and asks the user to check it. */
+export function ExtractedFields({ extracted: x }: { extracted?: Receipt["extracted"] }) {
+  const { t } = useI18n();
+  return (
+    <dl className="space-y-1.5">
+      <Row label={t.transactions.merchant} value={x?.merchant} />
+      <Row label={t.transactions.amount} value={x?.display_total} ltr />
+      <Row label={t.transactions.date} value={x?.date} ltr />
+      {x && x.confidence < 1 && (
+        <p role="status" className="pt-1 text-xs text-amber-600 dark:text-amber-400">
+          {t.receipts.partial}
+        </p>
+      )}
+    </dl>
   );
 }
 
